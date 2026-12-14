@@ -71,7 +71,7 @@
     <form action="{{ route('superadmin.super-all-partner.get') }}" method="GET" class="row align-items-end g-2">
         <div class="col-12 col-md-3 mb-2">
             <label><i class="fa-solid fa-magnifying-glass text-primary mr-1"></i> Search Partner</label>
-            <input type="search" name="search" class="form-control" placeholder="Name, Clinic, Phone, PID..." value="{{ request('search') }}">
+            <input type="search" name="search" class="form-control" placeholder="Clinic, Contact Person, Phone, PID..." value="{{ request('search') }}">
         </div>
 
         <div class="col-12 col-md-2 mb-2">
@@ -166,10 +166,21 @@
                             <i class="fa-solid fa-hospital text-primary mr-1" style="font-size: 0.82rem;"></i>
                             {{ $partner->partner_clinic_name ?? 'N/A' }}
                         </div>
-                        @if($partner->partner_contact_person_name)
-                            <div class="text-muted small mt-1">
+                        @php
+                            $contactPersonName = $partner->partner_contact_person_name;
+                            if (empty($contactPersonName) || strcasecmp(trim($contactPersonName), trim($partner->partner_clinic_name ?? '')) === 0) {
+                                $altContactName = $partner->opdContactRecord?->clinic_contact_person_name
+                                    ?? $partner->pathologyContactRecord?->clinic_contact_person_name
+                                    ?? $partner->doctorContactRecord?->partner_doctor_name;
+                                if (!empty($altContactName)) {
+                                    $contactPersonName = $altContactName;
+                                }
+                            }
+                        @endphp
+                        @if($contactPersonName)
+                            <div class="text-muted small mt-1 text-capitalize">
                                 <i class="fa-solid fa-user text-secondary mr-1" style="font-size: 0.75rem;"></i>
-                                {{ $partner->partner_contact_person_name }}
+                                <span class="font-weight-bold text-secondary">Contact:</span> {{ $contactPersonName }}
                             </div>
                         @endif
                     </td>

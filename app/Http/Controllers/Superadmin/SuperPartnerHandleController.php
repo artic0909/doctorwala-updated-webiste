@@ -346,7 +346,8 @@ class SuperPartnerHandleController extends Controller
 
     public function allPartnersShow(Request $request)
     {
-        $partners = DwPartnerModel::withCount('followups');
+        $partners = DwPartnerModel::withCount('followups')
+            ->with(['opdContactRecord', 'pathologyContactRecord', 'doctorContactRecord']);
         $cities = DwPartnerModel::select('partner_city')->whereNotNull('partner_city')->where('partner_city', '!=', '')->distinct()->orderBy('partner_city')->pluck('partner_city');
 
         if ($request->filled('search')) {
@@ -359,7 +360,16 @@ class SuperPartnerHandleController extends Controller
                     ->orWhere('partner_state', 'like', "%{$search}%")
                     ->orWhere('partner_city', 'like', "%{$search}%")
                     ->orWhere('partner_id', 'like', "%{$search}%")
-                    ->orWhere('registration_type', 'like', "%{$search}%");
+                    ->orWhere('registration_type', 'like', "%{$search}%")
+                    ->orWhereHas('opdContactRecord', function ($q) use ($search) {
+                        $q->where('clinic_contact_person_name', 'like', "%{$search}%");
+                    })
+                    ->orWhereHas('pathologyContactRecord', function ($q) use ($search) {
+                        $q->where('clinic_contact_person_name', 'like', "%{$search}%");
+                    })
+                    ->orWhereHas('doctorContactRecord', function ($q) use ($search) {
+                        $q->where('partner_doctor_name', 'like', "%{$search}%");
+                    });
             });
         }
 
