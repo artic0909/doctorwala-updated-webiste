@@ -12,7 +12,7 @@ class SuperAllUserController extends Controller
 {
     public function index(Request $request)
     {
-        $query = DwUserModel::query();
+        $query = DwUserModel::with(['gp', 'ep']);
 
         if ($request->filled('search')) {
             $search = trim($request->search);
@@ -20,7 +20,9 @@ class SuperAllUserController extends Controller
                 $q->where('user_name', 'like', "%{$search}%")
                   ->orWhere('user_email', 'like', "%{$search}%")
                   ->orWhere('user_mobile', 'like', "%{$search}%")
-                  ->orWhere('user_city', 'like', "%{$search}%");
+                  ->orWhere('user_city', 'like', "%{$search}%")
+                  ->orWhere('medical_card_no', 'like', "%{$search}%")
+                  ->orWhere('memberid', 'like', "%{$search}%");
             });
         }
 
